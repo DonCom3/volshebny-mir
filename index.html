@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#10172b">
+<title>Волшебный мир</title>
+<style>
+:root{--ink:#f7f4ff;--gold:#ffe89a;--glass:rgba(15,20,45,.62)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10172b;color:var(--ink);font-family:ui-rounded,system-ui,-apple-system,sans-serif}
+#scene{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 80%,#315d72 0%,#1d3554 34%,#111a35 72%,#0b1025 100%)}
+#scene:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,12,35,.05),rgba(8,12,35,.2)),radial-gradient(ellipse at 50% 100%,rgba(126,242,196,.2),transparent 55%)}
+.moon{position:absolute;top:8%;right:13%;width:clamp(70px,12vw,150px);aspect-ratio:1;border-radius:50%;background:#fff4c9;box-shadow:0 0 35px 14px #ffe9a655,0 0 100px 35px #d8caff33}
+.title{position:absolute;top:5%;left:5%;font-size:clamp(25px,4vw,58px);font-weight:900;letter-spacing:.02em;text-shadow:0 3px 20px #0008}
+.subtitle{position:absolute;top:14%;left:5%;font-size:clamp(12px,1.5vw,20px);opacity:.85}
+.hill{position:absolute;bottom:-13%;width:75%;height:45%;border-radius:50% 50% 0 0;background:linear-gradient(160deg,#275d5b,#173c49);filter:drop-shadow(0 -10px 25px #77e7c322)}
+.hill.left{left:-15%;transform:rotate(8deg)}.hill.right{right:-15%;background:linear-gradient(160deg,#376b64,#183b4a);transform:rotate(-8deg)}
+.path{position:absolute;bottom:-8%;left:37%;width:30%;height:45%;border-radius:50%;background:linear-gradient(90deg,#d9c68a22,#ffeab044,#d9c68a22);filter:blur(16px);transform:rotate(-8deg)}
+.tree{position:absolute;bottom:15%;width:clamp(75px,12vw,170px);height:clamp(180px,30vw,360px)}
+.tree:before{content:"";position:absolute;bottom:0;left:45%;width:18%;height:40%;background:linear-gradient(90deg,#503d47,#946b59);border-radius:40%}
+.tree:after{content:"";position:absolute;left:0;top:0;width:100%;height:72%;background:radial-gradient(ellipse at 50% 35%,#72d7a2,#28745f 65%,#164a4b);clip-path:polygon(50% 0,95% 35%,85% 40%,100% 65%,75% 65%,85% 100%,15% 100%,25% 65%,0 65%,15% 40%,5% 35%);filter:drop-shadow(0 0 16px #a0ffcd44)}
+.tree.t1{left:7%;transform:scale(1.05)}.tree.t2{right:7%;bottom:18%;transform:scale(.8)}
+.flower{position:absolute;bottom:12%;font-size:clamp(24px,4vw,52px);filter:drop-shadow(0 0 10px #ffe9a8)}
+.f1{left:27%}.f2{right:26%}.f3{left:52%;bottom:8%}
+#fairy{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);font-size:clamp(75px,13vw,170px);filter:drop-shadow(0 0 28px #ffe7a9);transition:left .12s,top .12s}
+#fairy .wings{position:absolute;inset:12% -30%;font-size:.55em;z-index:-1;opacity:.85}
+.spark{position:absolute;pointer-events:none;color:#fff4a8;text-shadow:0 0 12px #fff,0 0 25px #ffe89a;animation:twinkle 2s infinite alternate}
+@keyframes twinkle{from{opacity:.2;transform:scale(.6)}to{opacity:1;transform:scale(1.2)}}
+#orb{position:absolute;left:50%;top:72%;transform:translate(-50%,-50%);font-size:clamp(30px,5vw,64px);filter:drop-shadow(0 0 18px #ffe89a);transition:left .12s,top .12s;cursor:pointer}
+.panel{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--glass);border:1px solid #ffffff2a;border-radius:22px;backdrop-filter:blur(12px);box-shadow:0 10px 40px #0004}
+button{border:0;border-radius:16px;padding:12px 17px;font:700 15px inherit;color:#1b2440;background:linear-gradient(135deg,#fff1b8,#e9c8ff);cursor:pointer}
+button.secondary{color:#fff;background:#ffffff1a;border:1px solid #ffffff35}
+#status{font-size:13px;opacity:.9;min-width:120px}
+#camera{position:absolute;right:12px;top:12px;width:150px;height:110px;object-fit:cover;border-radius:14px;opacity:.2;transform:scaleX(-1);border:1px solid #fff4}
+#message{position:absolute;left:50%;top:25%;transform:translateX(-50%);font-size:clamp(20px,3vw,40px);font-weight:800;text-align:center;text-shadow:0 4px 20px #0009;max-width:90%;transition:opacity .3s}
+#score{position:absolute;right:5%;top:5%;font-size:clamp(16px,2vw,25px);background:#10172b99;padding:10px 16px;border-radius:18px;border:1px solid #fff3}
+@media(max-width:600px){.panel{width:92%;justify-content:center;flex-wrap:wrap;bottom:2%;gap:8px}.panel button{padding:10px 13px;font-size:13px}#status{width:100%;text-align:center}#camera{width:90px;height:68px}.subtitle{top:13%}}
+</style>
+</head>
+<body>
+<div id="scene">
+<div class="moon"></div><div class="title">Волшебный мир</div><div class="subtitle">Зачарованный лес • Первое приключение</div>
+<div id="score">⭐ <span id="points">0</span></div>
+<div class="hill left"></div><div class="hill right"></div><div class="path"></div>
+<div class="tree t1"></div><div class="tree t2"></div><div class="flower f1">🌷</div><div class="flower f2">🌼</div><div class="flower f3">🌸</div>
+<div id="fairy"><span class="wings">🪽</span>🧚‍♀️</div><div id="orb">✨</div>
+<div id="message">Помоги фее собрать волшебные искорки!</div>
+<video id="camera" autoplay playsinline muted></video>
+<div class="panel"><button id="start">Начать приключение</button><button id="cam" class="secondary">Включить камеру</button><button id="sound" class="secondary">Звук: выкл.</button><div id="status">Нажми «Начать»</div></div>
+</div>
+<script type="module">
+const $=s=>document.querySelector(s);
+let points=0,running=false,audioOn=false,audioCtx=null,stream=null,handLandmarker=null,lastCollect=0;
+const fairy=$('#fairy'),orb=$('#orb'),msg=$('#message'),status=$('#status');
+const rand=(a,b)=>a+Math.random()*(b-a);
+function placeOrb(){orb.style.left=rand(12,88)+'%';orb.style.top=rand(35,78)+'%'}
+function sparkle(x,y){const e=document.createElement('div');e.className='spark';e.textContent='✦';e.style.left=x+'%';e.style.top=y+'%';e.style.fontSize=rand(18,34)+'px';$('#scene').append(e);setTimeout(()=>e.remove(),1300)}
+function tone(freq=660,duration=.12){if(!audioOn)return;try{audioCtx??=new AudioContext();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.08,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+duration)}catch{}}
+function collect(){const now=Date.now();if(now-lastCollect<650)return;lastCollect=now;points++;$('#points').textContent=points;tone(660+points*35,.18);sparkle(rand(15,85),rand(30,75));placeOrb();msg.textContent=points%5===0?'Ура! Лес становится волшебнее!':'Ты поймала искорку!';setTimeout(()=>{if(running)msg.textContent='Найди следующую искорку!'},1400)}
+function start(){running=true;points=0;$('#points').textContent='0';placeOrb();msg.textContent='Проведи рукой к искорке или коснись её!';status.textContent='Приключение началось';tone(520,.2)}
+$('#start').addEventListener('click',start);
+$('#sound').addEventListener('click',()=>{audioOn=!audioOn;$('#sound').textContent='Звук: '+(audioOn?'вкл.':'выкл.');if(audioOn)tone(700,.2)});
+orb.addEventListener('click',()=>{if(running)collect()});
+$('#scene').addEventListener('pointerdown',e=>{if(!running)return;const r=$('#scene').getBoundingClientRect();const x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;const ox=parseFloat(orb.style.left),oy=parseFloat(orb.style.top);if(Math.hypot(x-ox,y-oy)<14)collect()});
+async function enableCamera(){try{status.textContent='Запрашиваю доступ к камере…';stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:640,height:480},audio:false});const video=$('#camera');video.srcObject=stream;await video.play();const vision=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14');const fileset=await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');handLandmarker=await vision.HandLandmarker.createFromOptions(fileset,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'},runningMode:'VIDEO',numHands:2});status.textContent='Камера включена — покажи ладонь';detect()}catch(err){status.textContent='Камера недоступна. Нужен HTTPS и разрешение.';console.error(err)}}
+let lastVideoTime=-1;
+function detect(){if(!handLandmarker)return;const video=$('#camera');if(video.readyState>=2&&video.currentTime!==lastVideoTime){lastVideoTime=video.currentTime;const result=handLandmarker.detectForVideo(video,performance.now());if(result.landmarks?.length){const tip=result.landmarks[0][8],x=(1-tip.x)*100,y=tip.y*100;fairy.style.left=x+'%';fairy.style.top=Math.max(22,Math.min(78,y))+'%';const ox=parseFloat(orb.style.left),oy=parseFloat(orb.style.top);if(running&&Math.hypot(x-ox,y-oy)<11)collect();status.textContent='Рука найдена! Веди пальцем к искорке'}else status.textContent='Покажи ладонь камере'}requestAnimationFrame(detect)}
+$('#cam').addEventListener('click',enableCamera);
+for(let i=0;i<32;i++){const s=document.createElement('div');s.className='spark';s.textContent='✦';s.style.left=rand(2,98)+'%';s.style.top=rand(5,85)+'%';s.style.animationDelay=rand(0,2)+'s';s.style.fontSize=rand(8,18)+'px';$('#scene').append(s)}
+placeOrb();
+</script>
+</body></html>
