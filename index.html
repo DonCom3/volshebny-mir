@@ -35,12 +35,21 @@ button.secondary{color:#fff;background:#ffffff1a;border:1px solid #ffffff35}
 #message{position:absolute;left:50%;top:25%;transform:translateX(-50%);font-size:clamp(20px,3vw,40px);font-weight:800;text-align:center;text-shadow:0 4px 20px #0009;max-width:90%;transition:opacity .3s}
 #score{position:absolute;right:5%;top:5%;font-size:clamp(16px,2vw,25px);background:#10172b99;padding:10px 16px;border-radius:18px;border:1px solid #fff3}
 @media(max-width:600px){.panel{width:92%;justify-content:center;flex-wrap:wrap;bottom:2%;gap:8px}.panel button{padding:10px 13px;font-size:13px}#status{width:100%;text-align:center}#camera{width:90px;height:68px}.subtitle{top:13%}}
+
+#mission{position:absolute;left:50%;top:19%;transform:translateX(-50%);width:min(420px,86%);text-align:center;background:#10172b99;border:1px solid #fff3;border-radius:18px;padding:9px 14px;backdrop-filter:blur(8px);font-size:clamp(13px,1.5vw,19px)}
+#progress{height:7px;margin-top:7px;border-radius:8px;background:#ffffff30;overflow:hidden}#progressFill{height:100%;width:0;background:linear-gradient(90deg,#ffe89a,#b8f5d2);transition:width .25s}
+#fairy{z-index:3}#orb{z-index:4;touch-action:manipulation}
+#scene.sea{background:radial-gradient(ellipse at 50% 80%,#187d91 0%,#14516e 42%,#092440 100%)}#scene.candy{background:radial-gradient(ellipse at 50% 80%,#b55c9e 0%,#694b91 45%,#20234c 100%)}
+#scene.sea .tree:after{background:radial-gradient(ellipse at 50% 35%,#8de7df,#247c91 70%,#164a67)}#scene.candy .tree:after{background:radial-gradient(ellipse at 50% 35%,#ffc4df,#a44f9b 70%,#603d7d)}
+#scene.sea .hill{background:linear-gradient(160deg,#237c8c,#10445d)}#scene.candy .hill{background:linear-gradient(160deg,#a65a91,#583d78)}
+#scene.sea .moon{background:#a6f4ff;box-shadow:0 0 45px 18px #65eaff77}#scene.candy .moon{background:#ffd5ec;box-shadow:0 0 45px 18px #ff9fda77}
+@media(max-width:600px){#mission{top:18%;}}
 </style>
 </head>
 <body>
 <div id="scene">
 <div class="moon"></div><div class="title">Волшебный мир</div><div class="subtitle">Зачарованный лес • Первое приключение</div>
-<div id="score">⭐ <span id="points">0</span></div>
+<div id="score">⭐ <span id="points">0</span></div><div id="mission">Миссия 1: разбуди волшебный лес<div id="progress"><div id="progressFill"></div></div></div>
 <div class="hill left"></div><div class="hill right"></div><div class="path"></div>
 <div class="tree t1"></div><div class="tree t2"></div><div class="flower f1">🌷</div><div class="flower f2">🌼</div><div class="flower f3">🌸</div>
 <div id="fairy"><span class="wings">🪽</span>🧚‍♀️</div><div id="orb">✨</div>
@@ -50,14 +59,14 @@ button.secondary{color:#fff;background:#ffffff1a;border:1px solid #ffffff35}
 </div>
 <script type="module">
 const $=s=>document.querySelector(s);
-let points=0,running=false,audioOn=false,audioCtx=null,stream=null,handLandmarker=null,lastCollect=0;
+let points=0,stage=0,stagePoints=0,running=false,audioOn=false,audioCtx=null,stream=null,handLandmarker=null,lastCollect=0;\nconst stages=[{name:'Зачарованный лес',goal:'Собери 5 искорок и разбуди Великое дерево',orb:'✨',done:'Великое дерево проснулось! Лес снова сияет.'},{name:'Подводное царство',goal:'Собери 5 волшебных пузырьков',orb:'🫧',done:'Ты вернула свет подводному дворцу!'},{name:'Сладкое королевство',goal:'Собери 5 сладких звёздочек',orb:'🍬',done:'Королевство спасено! Ты настоящая волшебница!'}];
 const fairy=$('#fairy'),orb=$('#orb'),msg=$('#message'),status=$('#status');
 const rand=(a,b)=>a+Math.random()*(b-a);
 function placeOrb(){orb.style.left=rand(12,88)+'%';orb.style.top=rand(35,78)+'%'}
 function sparkle(x,y){const e=document.createElement('div');e.className='spark';e.textContent='✦';e.style.left=x+'%';e.style.top=y+'%';e.style.fontSize=rand(18,34)+'px';$('#scene').append(e);setTimeout(()=>e.remove(),1300)}
 function tone(freq=660,duration=.12){if(!audioOn)return;try{audioCtx??=new AudioContext();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.08,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+duration)}catch{}}
-function collect(){const now=Date.now();if(now-lastCollect<650)return;lastCollect=now;points++;$('#points').textContent=points;tone(660+points*35,.18);sparkle(rand(15,85),rand(30,75));placeOrb();msg.textContent=points%5===0?'Ура! Лес становится волшебнее!':'Ты поймала искорку!';setTimeout(()=>{if(running)msg.textContent='Найди следующую искорку!'},1400)}
-function start(){running=true;points=0;$('#points').textContent='0';placeOrb();msg.textContent='Проведи рукой к искорке или коснись её!';status.textContent='Приключение началось';tone(520,.2)}
+function updateMission(){const s=stages[stage];$('#mission').firstChild.textContent='Миссия '+(stage+1)+': '+s.name+' — '+s.goal;$('#progressFill').style.width=(stagePoints/5*100)+'%';orb.textContent=s.orb}\nfunction collect(){const now=Date.now();if(!running||now-lastCollect<650)return;lastCollect=now;points++;stagePoints++;$('#points').textContent=points;tone(660+points*35,.18);sparkle(rand(15,85),rand(30,75));if(stagePoints>=5){running=false;msg.textContent=stages[stage].done;if(stage<stages.length-1){msg.textContent+=' Следующий мир ждёт тебя!';$('#start').textContent='Открыть следующий мир';$('#start').classList.remove('secondary')}else{$('#start').textContent='Сыграть ещё раз'}tone(880,.35);$('#progressFill').style.width='100%'}else{placeOrb();msg.textContent='Получилось! Осталось искорок: '+(5-stagePoints);updateMission()}}
+function start(){if(stagePoints>=5&&stage<stages.length-1){stage++;stagePoints=0;$('#scene').classList.toggle('sea',stage===1);$('#scene').classList.toggle('candy',stage===2);$('.title').textContent=stages[stage].name;$('.subtitle').textContent='Новое волшебное приключение';}else if(stage===stages.length-1&&stagePoints>=5){stage=0;stagePoints=0;points=0;$('#scene').classList.remove('sea','candy');$('.title').textContent='Волшебный мир';$('.subtitle').textContent='Зачарованный лес • Первое приключение'}running=true;$('#start').textContent='Приключение идёт';$('#points').textContent=points;updateMission();placeOrb();msg.textContent='Веди рукой к волшебному предмету!';status.textContent='Покажи ладонь и лови магию';tone(520,.2)}
 $('#start').addEventListener('click',start);
 $('#sound').addEventListener('click',()=>{audioOn=!audioOn;$('#sound').textContent='Звук: '+(audioOn?'вкл.':'выкл.');if(audioOn)tone(700,.2)});
 orb.addEventListener('click',()=>{if(running)collect()});
